@@ -36,6 +36,9 @@ const XYZ65_TO_LIN: Mat3 = [
   [-0.9692436362808798, 1.8759675015077206, 0.04155505740717561],
   [0.05563007969699361, -0.20397695888897657, 1.0569715142428786],
 ];
+export const linearToXyz = (c: Vec3): Vec3 => mul(LIN_TO_XYZ65, c);
+export const xyzToLinear = (c: Vec3): Vec3 => mul(XYZ65_TO_LIN, c);
+
 // Bradford chromatic adaptation, as used by CSS for lab()/lch() (D50).
 const D65_TO_D50: Mat3 = [
   [1.0479298208405488, 0.022946793341019088, -0.05019222954313557],
