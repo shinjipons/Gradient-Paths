@@ -2,7 +2,7 @@
 
 **[Open the live app →](https://gradientpaths.shinjipons.com)**
 
-An interactive gradient generator that treats a gradient as a path through color space. Pick two colors, pick a space (OKLab, OKLCH, CIELAB, LCh, HSL, HSV or sRGB), then bend the route between them with arcs, Bézier curves or splines. Space the stops evenly by perceived difference and copy the CSS.
+An interactive gradient generator that treats a gradient as a path through color space. Pick two colors, pick a space (OKLab, OKLCH, CIELAB, LCh, Evenlab, Evenlch, HSL, HSV or sRGB), then bend the route between them with arcs, Bézier curves or splines. Space the stops evenly by perceived difference and copy the CSS.
 
 [![A gradient from midnight indigo to cream drawn as a spline through the OKLab color solid](docs/screenshot.png)](https://gradientpaths.shinjipons.com/#a=120b2e&b=fff1c4&s=oklab&m=spline&h=shorter&p=0.344,-0.293,-0.126;0.498,0.082,0.265;0.227,0.278,0.558&ab=0.35&ar=0&n=9&sp=perceptual&e=linear)
 
@@ -10,7 +10,7 @@ An interactive gradient generator that treats a gradient as a path through color
 
 ## What's in it
 
-- **Color spaces:** sRGB, linear sRGB, HSL (cylinder), HSV (cone), OKLab, OKLCH, CIELAB, CIE LCh. Each space defines its own conversions, plus an *embedding*: a Cartesian, Z-up frame (`src/color/spaces.ts`) where the curves are built and drawn.
+- **Color spaces:** sRGB, linear sRGB, HSL (cylinder), HSV (cone), OKLab, OKLCH, CIELAB, CIE LCh, [Evenlab and Evenlch](https://meetevenlab.vercel.app). Each space defines its own conversions, plus an *embedding*: a Cartesian, Z-up frame (`src/color/spaces.ts`) where the curves are built and drawn.
 - **Path shapes** (`src/path/paths.ts`):
   - native per-channel interpolation, which is what CSS `in <space>` does, with hue direction
   - a straight line
@@ -41,4 +41,4 @@ npm install
 npm run dev
 ```
 
-Built with TypeScript, [three.js](https://threejs.org) and [Vite](https://vitejs.dev).
+Built with TypeScript, [three.js](https://threejs.org) and [Vite](https://vitejs.dev). The Evenlab conversions (`src/color/evenlab.ts`) are ported from [Evenlab](https://meetevenlab.vercel.app) 0.1, MIT License, © 2026 The Evenlab authors.

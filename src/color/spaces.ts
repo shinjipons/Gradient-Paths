@@ -15,6 +15,7 @@ import {
   toPolar,
   type Vec3,
 } from "./convert";
+import { evenlabToEvenlch, evenlabToLinear, evenlchToEvenlab, linearToEvenlab } from "./evenlab";
 
 export interface Channel {
   name: string;
@@ -318,7 +319,57 @@ const LCH: ColorSpace = {
   gamutFaces: cubeFacesVia((c) => lchFromLab(srgbToLab(c))),
 };
 
-export const SPACES: ColorSpace[] = [SRGB, LINEAR, HSL, HSV, OKLAB, OKLCH, LAB, LCH];
+const EVEN_R = 0.5; // Evenlab a/b range mapped to ±1: the same scale as L, so distances keep their proportions
+const srgbToEvenlab = (c: Vec3) => linearToEvenlab(srgbToLinear(c));
+const evenlabToSrgb = (c: Vec3) => linearToSrgb(evenlabToLinear(c));
+
+const EVENLAB: ColorSpace = {
+  id: "evenlab",
+  label: "Evenlab",
+  family: "Perceptual",
+  blurb: "CIELAB's lightness with refitted, compressed color axes. Straight blends take even steps and almost never leave sRGB.",
+  channels: [
+    { name: "L", min: 0, max: 1, scale: 100, unit: "%" },
+    { name: "a", min: -0.5, max: 0.5 },
+    { name: "b", min: -0.5, max: 0.5 },
+  ],
+  hueIndex: -1,
+  toRGB: evenlabToSrgb,
+  fromRGB: srgbToEvenlab,
+  embed: ([L, a, b]) => [a / EVEN_R, b / EVEN_R, 2 * L - 1],
+  unembed: (p) => [(p[2] + 1) / 2, p[0] * EVEN_R, p[1] * EVEN_R],
+  css: null,
+  neutral: [
+    [0, 0, -1],
+    [0, 0, 1],
+  ],
+  gamutFaces: cubeFacesVia(srgbToEvenlab),
+  axisLabels: [
+    { pos: [1.15, 0, 0], text: "+a" },
+    { pos: [0, 1.15, 0], text: "+b" },
+    { pos: [0, 0, 1.2], text: "L" },
+  ],
+};
+
+const EVENLCH: ColorSpace = {
+  ...EVENLAB,
+  id: "evenlch",
+  label: "Evenlch",
+  blurb: "Evenlab as lightness, chroma and perceived hue: one hue number looks like one hue, light or dark, dull or vivid.",
+  channels: [
+    { name: "L", min: 0, max: 1, scale: 100, unit: "%" },
+    { name: "C", min: 0, max: 0.5 },
+    { name: "H", min: 0, max: 360, unit: "°", hue: true },
+  ],
+  hueIndex: 2,
+  toRGB: (c) => evenlabToSrgb(evenlchToEvenlab(c)),
+  fromRGB: (c) => evenlabToEvenlch(srgbToEvenlab(c)),
+  embed: (c) => EVENLAB.embed(evenlchToEvenlab(c)),
+  unembed: (p) => evenlabToEvenlch(EVENLAB.unembed(p)),
+  gamutFaces: cubeFacesVia((c) => evenlabToEvenlch(srgbToEvenlab(c))),
+};
+
+export const SPACES: ColorSpace[] = [SRGB, LINEAR, HSL, HSV, OKLAB, OKLCH, LAB, LCH, EVENLAB, EVENLCH];
 export const spaceById = (id: string): ColorSpace => SPACES.find((s) => s.id === id) ?? SRGB;
 
 export const isRealColor = (space: ColorSpace, native: Vec3, rgb: Vec3): boolean =>
